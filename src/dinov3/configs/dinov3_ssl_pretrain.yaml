@@ -1,0 +1,55 @@
+wandb:
+  project: AgriVFMBench
+  entity: null
+
+student:
+  arch: vit_large
+  patch_size: 16
+  n_storage_tokens: 4
+  mask_k_bias: true
+  pretrained_weights: ${oc.env:AGRIVFMBENCH_CKPT_DIR}/dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth
+
+train:
+  dataset_path: ${oc.env:AGRIVFMBENCH_DATA_DIR}/AgriField40K/full
+  batch_size_per_gpu: 32
+  num_workers: 8
+  seed: 0
+  OFFICIAL_EPOCH_LENGTH: 1000
+  compile: false
+
+optim:
+  epochs: 100
+
+checkpointing:
+  period: 250
+  max_to_keep: 3
+
+lora:
+  enabled: false
+  rank: 32
+  alpha: 32
+  dropout: 0.0
+  enable_q: true
+  enable_k: false
+  enable_v: true
+  enable_proj: false
+  enable_mlp: false
+  train_norm: false
+  skip_blocks: []
+  fully_unfrozen_blocks: []
+  train_cls_token: false
+  lr_multiplier: 1.0
+
+adapter:
+  enabled: false
+  bottleneck_dim: 64
+  dropout: 0.0
+  scale: 0.1
+  skip_blocks: []
+  lr_multiplier: 1.0
+
+knn_eval:
+  enabled: true
+  eval_every_n_checkpoints: 4
+  plateau_patience: 3
+  plateau_threshold: 0.005

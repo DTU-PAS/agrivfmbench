@@ -1,0 +1,18 @@
+# Datasets, pretrained weights, and outputs
+/data/
+/checkpoints/
+/runs/
+/results/
+/jetson/
+wandb/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgriVFMBench: Are Vision Foundation Models Ready for Agricultural Robots in the Field?</title>
+<meta name="description" content="AgriVFMBench: a benchmark of general-purpose and agricultural vision foundation models for agricultural robots, on five in-field tasks, nine datasets, and an NVIDIA Jetson Orin Nano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{color-scheme:light only;
+  --bg:light-dark(#fff,#0f1411);--ink:light-dark(#1b1f1c,#e3e9e4);--dim:light-dark(#5b645d,#9aa69d);
+  --rule:light-dark(#e4e9e5,#25302a);--soft:light-dark(#f5f8f5,#161d18);
+  --g:light-dark(#1f6b3a,#7fcf8f);--gd:#1d5232;
+  --gen:#E0922B;--inet:#3a7fc2;--agr:#2a9a5c}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:600;line-height:1.15;margin:0;text-align:center}
+h1{font-size:clamp(30px,4.4vw,46px);letter-spacing:-.01em}
+h1 span{display:block;font-weight:500;font-size:.56em;margin-top:10px;color:var(--dim)}
+h2{font-size:clamp(24px,2.6vw,30px);margin-bottom:18px}
+a{color:var(--g);text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+p{margin:0 0 12px}
+main{margin:0;padding:0}
+header,section,footer{padding-inline:max(16px,4vw,calc((100% - 1000px)/2))}
+section{--sb:#fff;padding-block:48px;border-top:1px solid var(--rule)}
+.txt{max-width:820px;margin:0 auto;text-align:justify;hyphens:auto}
+ul.f li,ol.ct li,ol.gl li{text-align:justify;hyphens:auto}
+.c{text-align:center}
+.dim{color:var(--dim)}
+.sm{font-size:14px}
+
+header{padding-block:64px 44px;text-align:center;border-bottom:3px solid var(--g)}
+header+section{border-top:0}
+.au{margin-top:24px;font-size:18px}
+.af{color:var(--dim);margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--gd);color:#fff;font-weight:500}
+.btn:hover{background:#2a6e44;text-decoration:none}
+.btn.off{opacity:.45;pointer-events:none}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px clamp(28px,6vw,64px);margin:0 auto}
+.facts div{text-align:center}
+.facts b{display:block;font-size:clamp(30px,3.6vw,40px);font-weight:600;color:var(--g);line-height:1.1}
+.facts span{color:var(--dim);font-size:15px}
+figure{margin:0}
+.fig{background:#fff;border-radius:8px;padding:6px}
+figcaption{color:var(--dim);font-size:14px;margin-top:10px;text-align:justify;text-align-last:center;hyphens:auto;max-width:760px;margin-inline:auto}
+.teaser{max-width:760px;margin:34px auto 0}
+.wide{max-width:1120px;width:min(1120px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%)}
+
+ul.f{max-width:820px;margin:0 auto;padding-left:20px}
+ul.f li{margin-bottom:10px}
+ul.f b{color:var(--g);font-weight:600}
+
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin:6px 0 16px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:3px}
+.seg button{font:inherit;font-size:15px;min-height:38px;padding:0 15px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.seg button[aria-pressed=true]{background:var(--gd);color:#fff}
+.seg button:focus-visible,.sort:focus-visible,#sc circle:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.sel{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--dim)}
+.sel select{font:inherit;font-size:16px;min-height:44px;padding:0 34px 0 14px;border:1px solid var(--rule);border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%23555%27 stroke-width=%271.6%27/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);appearance:none;cursor:pointer}
+.sel select:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.tw{width:min(1180px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%);overflow-x:auto;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th{font-weight:600;font-size:13px;vertical-align:bottom}
+th small{display:block;font-weight:400;color:var(--dim)}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--sb,var(--bg));z-index:1}
+tbody tr:last-child td{border-bottom:0}
+td .sd{color:var(--dim);font-size:11.5px;margin-left:2px}
+td.b{font-weight:700;border-radius:4px}
+td.na{color:var(--dim)}
+.sort{font:inherit;color:inherit;background:none;border:0;padding:2px 0;cursor:pointer;text-align:inherit}
+.fn{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:justify;text-align-last:center;hyphens:auto}
+
+.dp{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:24px;align-items:start}
+#sc{width:100%;display:block}
+#sc text{font:12.5px "Noto Sans",sans-serif;fill:var(--dim)}
+#sc .lb{fill:var(--ink);paint-order:stroke;stroke:var(--sb);stroke-width:4px;stroke-linejoin:round}
+#sc .ax{stroke:var(--rule)}
+#sc circle{cursor:pointer;stroke:var(--sb);stroke-width:1.5}
+#sc .pf{fill:none;stroke:var(--g);stroke-width:1.8;stroke-dasharray:5 4}
+.ro h3{margin:4px 0 8px;font-size:20px;font-weight:600}
+.ro dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14.5px}
+.ro dt{color:var(--dim)}.ro dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ro p{color:var(--dim);font-size:13.5px;margin-top:12px}
+@media(max-width:760px){.dp{grid-template-columns:minmax(0,1fr)}}
+
+table.ds{max-width:820px;margin:18px auto 0;font-size:15px}
+table.ds td,table.ds th{text-align:left;white-space:normal}
+table.ds th{border-bottom:1px solid var(--ink)}
+table.ds td:first-child{position:static}
+
+ol.ct{max-width:820px;margin:0 auto;padding:0;list-style:none;counter-reset:ct}
+ol.ct li{position:relative;padding-left:2.7rem;margin-bottom:1rem;counter-increment:ct}
+ol.ct li::before{content:counter(ct);position:absolute;left:0;top:.1rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--gd);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700}
+ol.ct b{font-weight:600}
+h3.sub{text-align:center;font-weight:600;font-size:20px;margin:30px 0 12px}
+ol.gl{max-width:820px;margin:0 auto;padding-left:22px}
+ol.gl li{margin-bottom:10px}
+
+.cmp{position:relative;max-width:900px;margin:0 auto;border-radius:8px;overflow:hidden;--p:50%;user-select:none;touch-action:pan-y;background:#000}
+.cmp img{display:block;width:100%}
+#cmpp .r{image-rendering:pixelated}
+.cmp .l{position:absolute;inset:0;height:100%;object-fit:cover;image-rendering:auto;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.cmp .hd{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.5);pointer-events:none}
+.cmp .hd::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.4);background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2734%27 height=%2734%27%3E%3Cpath d=%27M13 11l-6 6 6 6M21 11l6 6-6 6%27 fill=%27none%27 stroke=%27%231d5232%27 stroke-width=%272.2%27/%3E%3C/svg%3E")}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp input:focus-visible~.hd,.cmp:has(input:focus-visible) .hd{background:var(--g)}
+.cmp .tg{position:absolute;top:10px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:13.5px;pointer-events:none}
+.cmp .tl{left:10px}.cmp .tr{right:10px}
+.cap{color:var(--dim);font-size:14px;text-align:justify;text-align-last:center;hyphens:auto;max-width:760px;margin:10px auto 0}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px}
+.gal .w{grid-column:1/-1}
+@media(max-width:700px){.gal{grid-template-columns:minmax(0,1fr)}}
+
+.sh{max-width:900px;margin:0 auto}
+#dsh{width:100%;display:block}
+#dsh text{font:13px "Noto Sans",sans-serif;fill:var(--dim)}
+#dsh .nm{fill:var(--ink);font-size:14px}
+#dsh .v{fill:var(--ink);font-variant-numeric:tabular-nums}
+#dsh .ax{stroke:var(--rule)}
+#dsh .ln{stroke-width:2.2;stroke-linecap:round}
+.shl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;font-size:14px;color:var(--dim);margin:0 0 6px}
+.shl i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+.grp .lab{font-size:14px;color:var(--dim)}
+
+pre{background:var(--soft);border-radius:8px;padding:18px 20px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;margin:0}
+.bib{position:relative;max-width:820px;margin:0 auto}
+.cp{position:absolute;top:8px;right:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}
+footer{padding-block:30px 50px;border-top:1px solid var(--rule);color:var(--dim);font-size:14px;text-align:center}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>AgriVFMBench<span>Are Vision Foundation Models Ready for Agricultural Robots in the Field?</span></h1>
+  <div class="au">
+    <a href="https://scholar.google.com/citations?user=upyzrnkAAAAJ">Vasileios Tzouras</a>,&nbsp;
+    <a href="https://scholar.google.com/citations?user=LVACmX4AAAAJ">Paraskevas Pegios</a>,&nbsp; and
+    <a href="https://scholar.google.com/citations?user=YAx9230AAAAJ">Lazaros Nalpantidis</a>
+  </div>
+  <div class="af">Technical University of Denmark (DTU) &nbsp;·&nbsp; Pioneer Centre for Artificial Intelligence</div>
+  <div class="btns">
+    <a class="btn" href="https://arxiv.org/pdf/2612.35027"><i class="fa-solid fa-file-pdf"></i>Paper</a>
+    <a class="btn" href="https://arxiv.org/pdf/2612.35027"><i class="fa-solid fa-scroll"></i>arXiv</a>
+    <a class="btn" href="https://github.com/DTU-PAS/agrivfmbench"><i class="fa-brands fa-github"></i>Code</a>
+    <a class="btn" href="#bibtex"><i class="fa-solid fa-quote-right"></i>BibTeX</a>
+  </div>
+</header>
+
+<section id="abstract">
+  <h2>Abstract</h2>
+  <div class="txt">
+    <p>Agricultural robots need perception that works in the field, runs onboard with limited compute and energy, and learns from few labels. General-purpose vision foundation models (VFMs) transfer well, and agricultural VFMs have recently emerged, but each is evaluated under its own protocol and rarely on embedded hardware. We introduce AgriVFMBench, an open benchmark of five in-field tasks on nine datasets from ground robots, unmanned aerial vehicles (UAVs), and handheld and fixed cameras. We evaluate 17 backbones spanning general-purpose VFMs, agricultural VFMs, and ImageNet-pretrained models under a common protocol that addresses the perception and deployment requirements of agricultural robots. Our results show that general-purpose VFMs remain strong candidates for agricultural perception, although their suitability depends on the task and deployment constraints. Compact models such as ConvNeXt-T offer a favourable accuracy–efficiency trade-off for onboard deployment. Based on our findings, we provide practical guidelines for backbone selection and identify directions for future agricultural VFM development.</p>
+  </div>
+</section>
+<section id="overview">
+  <div class="facts">
+    <div><b>17</b><span>Backbones</span></div>
+    <div><b>9</b><span>Datasets</span></div>
+    <div><b>5</b><span>Tasks</span></div>
+    <div><b>1</b><span>Edge device</span></div>
+  </div>
+  <figure class="teaser">
+    <div class="fig"><img src="figs/fig_teaser.png" alt="Radar chart comparing DINOv3, ConvNeXt, FoMo4Wheat, PlantSSL, AgriMAE and SPROUT on eight axes: frozen, fine-tuning, label efficiency, separability, small plants, robustness, domain shift and edge speed"></div>
+    <figcaption>General-purpose and agricultural vision foundation models (VFMs) on eight axes aggregated from our experiments, from worst (inside) to best (outside). Numbers: best model. Frozen, fine-tuning, and label efficiency (1% labels): average rank over datasets. Separability: mean k-nearest neighbour (kNN) accuracy over three datasets. Small plants and robustness: average precision on CropAndWeed. Domain shift: average precision on held-out RumexWeeds sets. Edge speed: mean frames per second (FPS) with real-time heads on an NVIDIA Jetson Orin Nano.</figcaption>
+  </figure>
+</section>
+<section id="contributions">
+  <h2>Contributions</h2>
+  <ol class="ct">
+    <li><b>A unified evaluation framework.</b> A common protocol for VFMs on five in-field tasks, across ground robots, UAVs, and handheld and fixed cameras.</li>
+    <li><b>A comprehensive evaluation of 17 backbones.</b> Feature representations, label efficiency, robustness, domain shift, architecture, and continual pretraining.</li>
+    <li><b>An embedded evaluation.</b> Compact general-purpose VFMs compete with larger and agricultural models at higher speed and lower energy per frame.</li>
+    <li><b>Practical guidelines.</b> Backbone selection for agricultural robots and directions for future agricultural VFM development.</li>
+  </ol>
+</section>
+<section id="benchmark">
+  <h2>Benchmark Overview</h2>
+  <figure class="wide" style="margin-top:22px">
+    <img src="figs/fig_benchmark.png" alt="AgriVFMBench overview: the nine datasets with a sample image each grouped by task, and a table comparing AgriVFMBench with previous agricultural vision evaluations">
+    <figcaption><b>Top:</b> datasets, tasks, metrics, acquisition platform, capture system, country, and train / val / test splits. Ground-level images are captured about 1 m above the plants (RumexWeeds at an oblique viewing angle of 75°), UAV images from 10 m (USU Corn) and 21 m (PhenoBench). <b>Bottom:</b> comparison with agricultural vision studies. Tasks: classification (C), semantic (S) and instance segmentation (I), object detection (D), and depth estimation (Z). Platforms: ground robot, UAV, handheld, and fixed camera. FT: full fine-tuning. LE: label efficiency. Domain shift: new fields, seasons, or platforms.</figcaption>
+  </figure>
+</section>
+<section id="leaderboard">
+  <h2>Leaderboard</h2>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Protocol" id="prot">
+      <button data-p="0" aria-pressed="true">Frozen</button><button data-p="1" aria-pressed="false">Fine-tuned</button>
+    </div>
+    <div class="seg" role="group" aria-label="Model family" id="fam">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="gen" aria-pressed="false"><i class="dot" style="background:var(--gen)"></i>General</button>
+      <button data-f="inet" aria-pressed="false"><i class="dot" style="background:var(--inet)"></i>ImageNet</button>
+      <button data-f="agr" aria-pressed="false"><i class="dot" style="background:var(--agr)"></i>Agricultural</button>
+    </div>
+    <label class="sel">Sort by
+      <select id="sortby">
+        <option value="8">Average rank</option>
+        <option value="0">DeepWeeds</option><option value="1">PhenoBench</option><option value="2">WeedFrance</option>
+        <option value="3">CropAndWeed</option><option value="4">Horseradish</option><option value="5">USU Corn</option>
+        <option value="6">CAWL</option><option value="7">Sugar Beets</option>
+      </select>
+    </label>
+  </div>
+  <div class="tw"><table id="lb"><thead></thead><tbody></tbody></table></div>
+  <p class="fn">ViT-B-sized backbones with the same task heads, mean ± SD. Sort with the menu or by clicking a column header (click again to reverse). The best model in each column among those shown is marked in its family colour. Accuracy on DeepWeeds; mIoU on PhenoBench and WeedFrance; box mAP<sub>50:95</sub> on CropAndWeed, Horseradish, and USU Corn; mask mAP<sub>50:95</sub> on CAWL; depth RMSE in mm on Sugar Beets. Rank: mean rank over the datasets (number ranked); SAM is not ranked. † Known pretraining overlap, excluded from ranking.</p>
+</section>
+<section id="deployment">
+  <h2>On the Robot</h2>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Dataset" id="dsel">
+      <button data-d="0" aria-pressed="true">DeepWeeds</button><button data-d="1" aria-pressed="false">WeedFrance</button><button data-d="2" aria-pressed="false">USU Corn</button>
+    </div>
+    <div class="seg" role="group" aria-label="Efficiency axis" id="xsel">
+      <button data-x="fps" aria-pressed="true">Speed</button><button data-x="mj" aria-pressed="false">Energy</button>
+    </div>
+  </div>
+  <div class="dp">
+    <svg id="sc" role="img" aria-label="Accuracy against speed or energy on the Jetson Orin Nano"></svg>
+    <div class="ro" id="ro"></div>
+  </div>
+</section>
+<section id="analyses">
+  <h2>Qualitative Results</h2>
+  <h3 class="sub" style="margin-top:0">Detections on CropAndWeed</h3>
+  <div class="ctl"><div class="seg" role="group" aria-label="Detection model" id="detm"></div></div>
+  <div class="cmp" id="cmpd"><img class="r" alt=""><img class="l" alt="Ground truth boxes on a CropAndWeed test image"><span class="hd" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Compare ground truth and model detections"></div>
+  <p class="cap">Drag to compare the ground truth (left) with the fine-tuned model's detections (right). Crop: cyan, weed: red, found: white, missed: magenta.</p>
+
+  <h3 class="sub">Frozen Patch Features on PhenoBench</h3>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Image" id="pcas"><button data-s="1" aria-pressed="true">Image 1</button><button data-s="2" aria-pressed="false">Image 2</button></div>
+    <div class="seg" role="group" aria-label="Feature model" id="pcam"></div>
+  </div>
+  <div class="cmp" id="cmpp" style="max-width:820px"><img class="r" alt=""><img class="l" alt="PhenoBench image with crop and weed outlines"><span class="hd" aria-hidden="true"></span><span class="tg tl">Image</span><span class="tg tr" id="pcat"></span><input type="range" min="0" max="100" value="50" aria-label="Compare image and feature map"></div>
+  <p class="cap">Drag to compare the image, with crop (cyan) and weed (red) outlines, and the first three principal components of the model's frozen patch features shown as RGB.</p>
+
+  <h2 style="margin-top:56px">Feature Analyses</h2>
+  <div class="gal">
+    <figure class="w"><div class="fig" style="max-width:860px;margin:0 auto"><img src="figs/fig_knn.png" alt="Weighted kNN accuracy per model" loading="lazy"></div><figcaption>Weighted k-nearest neighbour (kNN) accuracy on frozen features (DeepWeeds images; CropAndWeed and CAWL object crops).</figcaption></figure>
+    <figure class="w"><div class="fig"><img src="figs/fig_labels.png" alt="Score against fraction of training labels on DeepWeeds, CropAndWeed, and PhenoBench, frozen and fine-tuned" loading="lazy"></div><figcaption>Label efficiency (log scale), frozen (left) and fine-tuned (right) per dataset. Nested subsets per seed, shared by all models; means over three seeds.</figcaption></figure>
+    <div class="w fig" style="max-width:820px;margin:0 auto -14px;width:100%"><img src="figs/fig_legend_models.png" alt="Model colours in the two figures below"></div>
+    <figure><div class="fig"><img src="figs/fig_size.png" alt="CropAndWeed AP per class and object size" loading="lazy"></div><figcaption>CropAndWeed AP per class and size at 512/1024 px (solid/faded; FoMo4Wheat 518/1036), with object counts.</figcaption></figure>
+    <figure><div class="fig"><img src="figs/fig_robustness.png" alt="Clean and corrupted scores" loading="lazy"></div><figcaption>Clean (faded) and corrupted (solid) scores, averaged over five severities and two corruptions per group. Whiskers: SD over three seeds. Numbers: % of clean score kept.</figcaption></figure>
+  </div>
+</section>
+<section id="shift">
+  <h2>Domain Shift</h2>
+  <div class="ctl">
+    <div class="grp"><span class="lab">Across platforms</span>
+    <div class="seg" role="group" aria-label="Cross-platform transfer" id="shp">
+      <button data-t="0" aria-pressed="true">PhenoBench → Sugar Beets</button><button data-t="1" aria-pressed="false">PhenoBench → WeedFrance</button><button data-t="2" aria-pressed="false">WeedFrance → PhenoBench</button>
+    </div></div>
+    <div class="grp"><span class="lab">RumexWeeds, unseen</span>
+    <div class="seg" role="group" aria-label="RumexWeeds held-out split" id="shr">
+      <button data-t="3" aria-pressed="false">Lundholm</button><button data-t="4" aria-pressed="false">Stengård</button><button data-t="5" aria-pressed="false">Stengård, Oct.</button>
+    </div></div>
+  </div>
+  <div class="sh">
+    <div class="shl" id="shl"></div>
+    <svg id="dsh" role="img" aria-label="Score of each fine-tuned model on its own test set and on the shifted domain"></svg>
+  </div>
+  <p class="cap" id="shc"></p>
+</section>
+<section id="findings">
+  <h2>Findings, Guidelines, and Future Directions</h2>
+  <h3 class="sub" style="margin-top:0">Findings</h3>
+  <ol class="ct">
+    <li><b>Species classification is a weak proxy for weed and crop detection.</b> MAE, AgriMAE, and SPROUT have among the lowest kNN accuracies, yet outperform DINOv3 in frozen detection on several datasets.</li>
+    <li><b>Agricultural backbones rank differently when frozen and fine-tuned.</b> The two protocols measure the utility of the features and the quality of the weights as an initialisation.</li>
+    <li><b>Convolutional layers help detect small plants.</b> ConvNeXt and SPROUT keep higher-resolution feature maps and lead on plants that cover few patches.</li>
+    <li><b>Accuracy on one field does not predict robustness or transfer to new fields.</b> Rankings change under corruptions and across platforms, farms, and seasons; no single backbone leads across the tested domain shifts.</li>
+    <li><b>Field adaptation gains depend on the starting model.</b> Continual pretraining on field images has little effect on DINOv3, while AgriMAE improves on MAE.</li>
+  </ol>
+  <h3 class="sub">Practical Guidelines</h3>
+  <ol class="ct">
+    <li>Start from a general-purpose model, e.g., ConvNeXt, which has the best in-distribution mean rank, both frozen and fine-tuned.</li>
+    <li>Consider PlantSSL for plant-species classification and SPROUT for fine-tuned small-plant detection.</li>
+    <li>On embedded hardware, prioritise measured inference speed over parameter count; on the Jetson Orin Nano, ConvNeXt-T gives a favourable accuracy–efficiency trade-off among the tested backbones.</li>
+    <li>With few labels, prioritise frozen performance on the target task over the pretraining domain alone.</li>
+    <li>Evaluate fine-tuned models on held-out fields, seasons, or platforms, where in-distribution rankings can change.</li>
+  </ol>
+  <h3 class="sub">Future Directions</h3>
+  <ol class="ct">
+    <li><b>Large-scale, in-field pretraining data.</b> Such datasets exist but are rarely public, so open datasets and public weights are needed, and agriculture-specific augmentations could improve pretraining.</li>
+    <li><b>Representation reuse.</b> Agricultural VFMs could also be assessed by how much of their representation fine-tuning reuses.</li>
+    <li><b>Efficiency.</b> Distilling general-purpose or agricultural VFMs into compact students, exploring hybrid CNN–ViT architectures, and developing data-efficient continual pretraining on field images.</li>
+    <li><b>Embodied agricultural foundation models</b> are a promising longer-term research direction.</li>
+  </ol>
+</section>
+<section id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button class="cp" id="cp">Copy</button>
+<pre id="bt">@misc{agrivfmbench,
+  title         = {AgriVFMBench: Are Vision Foundation Models Ready for Agricultural Robots in the Field?},
+  author        = {Vasileios Tzouras and Paraskevas Pegios and Lazaros Nalpantidis},
+  year          = {2026},
+  eprint        = {2612.35027},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.35027}
+}</pre>
+  </div>
+</section>
+<footer>Supported by the Novo Nordisk Foundation under Grant Agreement No. NNF25SA0104538 (Robotic Intercropping project).</footer>
+</main>
+
+<script>
+{
+const C=[['DeepWeeds','Acc. ↑',1],['PhenoBench','mIoU ↑',1],['WeedFrance','mIoU ↑',1],['CropAndWeed','mAP ↑',1],['Horseradish','mAP ↑',1],['USU Corn','mAP ↑',1],['CAWL','Mask mAP ↑',1],['Sugar Beets','RMSE ↓',0]];
+const M=[
+['DINOv3','gen','ViT-B/16','85.7 M','LVD 1.7 B',"TMLR '26",[[94.91,.18],[78.20,.31],[81.46,.35],[31.90,.16],[73.08,.86],[33.20,1.65],[50.72,1.13],[16.78,.12]],[4.3,8],[[98.31,.41],[82.64,.12],[82.69,.08],[47.84,.09],[79.08,.56],[37.05,.37],[50.88,.61],[16.06,.02]],[3.4,8]],
+['ConvNeXt','gen','ConvNeXt-B','87.6 M','LVD 1.7 B',"TMLR '26",[[93.27,.15],[82.79,.69],[82.95,.29],[39.67,.09],[73.91,.19],[35.28,.58],[47.55,.70],[16.44,.08]],[2.5,8],[[97.24,.48],[84.74,.64],[83.60,.38],[51.23,.07],[81.08,.47],[40.65,1.35],[49.92,.65],[13.80,.01]],[2.3,8]],
+['SigLIP 2','gen','ViT-B/16','85.8 M','WebLI 10 B',"arXiv '25",[[90.20,.53],[73.99,1.00],[79.17,.56],[24.62,.06],[66.63,.06],[21.75,.29],[30.20,.39],[17.35,.07]],[9.8,8],[[97.69,.11],[79.77,.16],[81.58,.17],[44.13,.10],[78.59,.35],[31.93,.51],[42.12,1.42],[16.37,.01]],[7.4,8]],
+['SAM','gen','ViT-B/16','89.7 M','SA-1B 11 M',"ICCV '23",[null,[78.05,.26],[80.86,.37],null,null,null,[37.92,.85],null],null,[null,[81.06,.20],[82.34,.42],null,null,null,[45.04,1.27],null],null],
+['Supervised ViT','inet','ViT-B/16','85.8 M','ImageNet-21k 14 M',"ICLR '21",[[92.82,.43],[75.56,.12],[79.86,.39],[23.82,.03],[68.03,.20],[27.21,.88],[28.26,.56],[16.96,.10]],[8.1,8],[[98.14,.17],[79.92,.07],[81.60,.39],[43.86,.23],[78.70,.75],[33.61,.17],[43.59,1.44],[16.27,.05]],[6.4,8]],
+['LeJEPA','inet','ViT-B/16','85.8 M','ImageNet-1k 1.3 M',"arXiv '25",[[91.40,.29],[77.44,.21],[80.60,.30],[31.94,.18],[72.90,.75],[32.21,.16],[34.83,1.11],[16.60,.10]],[5.8,8],[[97.39,.27],[81.31,.03],[82.98,.09],[43.52,.09],[77.85,.54],[33.11,.69],[39.06,.51],[16.25,.05]],[7.0,8]],
+['MAE','inet','ViT-B/16','85.8 M','ImageNet-1k 1.3 M',"CVPR '22",[[85.26,.38],[74.83,2.14],[80.38,.36],[35.64,.16],[74.24,.21],[36.27,.49],[25.90,.94],[17.24,.07]],[6.9,8],[[96.34,.76],[81.47,.07],[82.91,.07],[44.58,.27],[78.56,.82],[35.66,.26],[38.81,.70],[16.57,.14]],[7.0,8]],
+['FoMo4Wheat','agr','ViT-B/14','86.6 M','Wheat 2.5 M',"arXiv '25",[[90.96,.20],[78.11,.08],[81.56,.11],[32.81,.01],[73.51,.35],[34.84,.75],[33.92,.54],[16.63,.15]],[4.8,8],[[97.50,.09],[81.87,.13],[83.10,.06],[45.95,.12],[78.37,1.12],[35.05,.63],[36.69,1.54],[15.91,.07]],[5.5,8]],
+['LeafVision','agr','ViT-B/16','85.8 M','Leaves 540 K',"EAAI '26",[[94.24,.32,'†'],[76.09,0],[79.76,.24],[29.56,.17],[74.40,.26],[32.67,.37],[32.06,1.06],[17.06,.10]],[7.0,7],[[96.83,.39,'†'],[79.16,.14],[81.70,.06],[41.47,.17],[78.11,.97],[31.81,.56],[36.63,.57],[16.47,.04]],[10.1,7]],
+['PlantSSL','agr','ViT-B/16','85.8 M','iNat 1.1 M',"ICPRW '26",[[97.08,.15],[78.15,.08],[81.43,.37],[41.17,.11],[74.31,.51],[35.26,.51],[43.43,.85],[16.89,.04]],[3.1,8],[[98.53,.19],[80.67,.07],[82.80,.06],[47.96,.16],[78.54,.50],[34.68,.79],[43.88,.44],[16.50,.04]],[5.6,8]],
+['AgriMAE','agr','ViT-B/16','95.3 M','AgriField 40 K',"ECCVW '26",[[87.80,.74],[77.20,.14,'†'],[80.68,.12],[36.73,.21],[74.06,.61],[37.34,1.17],[26.31,.87],[17.06,.10]],[5.4,7],[[97.30,.30],[81.36,.35,'†'],[82.86,.08],[44.92,.05],[78.48,.74],[36.91,.84],[38.40,2.97],[16.42,.03]],[6.7,7]],
+['SPROUT','agr','DiT-B/16','51.7 M','Crops 2.6 M',"ECCVW '26",[[81.26,.89],[76.06,.11],[79.86,.41],[30.45,.18],[74.72,.61],[35.90,.36],[25.33,1.14],[17.08,.04]],[7.3,8],[[96.82,.24],[83.33,.14],[83.46,.52],[52.53,.20],[79.84,.19],[42.11,.35],[38.29,1.37],[16.35,.08]],[4.0,8]]];
+const FC={gen:'#E0922B',inet:'#3a7fc2',agr:'#2a9a5c'};
+let ft=0,fam='all',sk=8,sd=1;
+const $=i=>document.getElementById(i),T=$('lb');
+const press=(g,b)=>g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));
+const val=(m,k)=>{if(k<0)return m[0];if(k==8){const r=m[ft?9:7];return r?r[0]:null}const v=m[ft?8:6][k];return v?v[0]:null};
+function lb(){
+  const rows=M.filter(m=>fam=='all'||m[1]==fam);
+  const best=C.map((c,k)=>{const v=rows.map(m=>m[ft?8:6][k]).filter(x=>x&&!x[2]).map(x=>x[0]);return v.length?(c[2]?Math.max(...v):Math.min(...v)):null});
+  const hd=[['Model',-1,''],...C.map((c,k)=>[c[0],k,c[1]]),['Rank',8,'mean ↓']];
+  T.tHead.innerHTML='<tr>'+hd.map(([n,k,s])=>`<th><button class="sort" data-k="${k}"${k==sk?` aria-sort="${sd>0?'ascending':'descending'}"`:''}>${n}${k==sk?(sd>0?' ▴':' ▾'):''}<small>${s||'&nbsp;'}</small></button></th>`).join('')+'</tr>';
+  rows.sort((a,b)=>{const x=val(a,sk),y=val(b,sk);if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*sd});
+  T.tBodies[0].innerHTML=rows.map(m=>{const r=m[ft?9:7],c=FC[m[1]];return `<tr><td><span class="dot" style="background:${c};margin-right:8px"></span>${m[0]}</td>`+
+    m[ft?8:6].map((v,k)=>v?`<td${!v[2]&&v[0]==best[k]?` class="b" style="color:${c};background:${c}1f"`:''}>${v[0].toFixed(2)}${v[2]||''}<span class="sd">±${v[1].toFixed(2)}</span></td>`:'<td class="na">–</td>').join('')+
+    (r?`<td>${r[0].toFixed(1)}<span class="sd">(${r[1]})</span></td>`:'<td class="na">–</td>')+'</tr>'}).join('');
+}
+T.tHead.addEventListener('click',e=>{const b=e.target.closest('.sort');if(!b)return;const k=+b.dataset.k;if(k==sk)sd=-sd;else{sk=k;sd=(k<0||k==8||!C[k][2])?1:-1}lb();const o=$('sortby');if(k>=0)o.value=k});
+$('sortby').onchange=e=>{sk=+e.target.value;sd=(sk==8||!C[sk][2])?1:-1;lb()};
+$('prot').onclick=e=>{const b=e.target.closest('button');if(!b)return;ft=+b.dataset.p;press($('prot'),b);lb()};
+$('fam').onclick=e=>{const b=e.target.closest('button');if(!b)return;fam=b.dataset.f;press($('fam'),b);lb()};
+lb();
+
+
+const J=[['DeepWeeds','Accuracy',[['DINOv3-S',97.69,21.6,4.7,354,47],['DINOv3-B',98.31,85.7,17.9,161,130],['ConvNeXt-T',97.86,27.8,4.5,238,70],['ConvNeXt-S',97.81,49.5,8.7,135,123],['ConvNeXt-B',97.24,87.6,15.4,103,176],['MobileNetV4',95.11,2.5,.2,1392,8],['FoMo4Wheat-B',97.50,86.6,23.5,120,180],['PlantSSL-B',98.53,85.8,17.9,160,130],['AgriMAE-B',97.30,95.3,19.4,144,141],['SPROUT-S',96.96,22.8,17.8,87,214],['SPROUT-B',96.82,51.2,39.8,50,390]]],
+['WeedFrance','mIoU',[['DINOv3-S',81.85,22.9,37.9,73,284],['DINOv3-B',83.14,89.2,116.9,29,744],['ConvNeXt-T',83.50,28.5,28.3,63,343],['ConvNeXt-S',83.90,50.1,50.4,40,542],['ConvNeXt-B',84.23,88.3,85.5,29,766],['MobileNetV4',81.08,1.8,5.6,269,72],['FoMo4Wheat-B',82.66,90.0,164.7,21,1056],['LeafVision-B',82.01,89.8,116.4,28,767],['PlantSSL-B',83.14,89.8,116.9,28,773],['AgriMAE-B',82.64,99.3,126.1,28,782],['SPROUT-S',82.72,23.8,103.4,17,1197],['SPROUT-B',83.41,52.8,221.6,10,2089]]],
+['USU Corn','mAP50:95',[['DINOv3-S',35.60,26.5,63.6,50,414],['DINOv3-B',37.86,91.8,192.1,20,1075],['ConvNeXt-T',40.49,32.4,41.3,41,518],['ConvNeXt-S',37.90,54.0,75.8,25,841],['ConvNeXt-B',40.18,92.3,130.5,18,1183],['MobileNetV4',38.27,5.8,6.2,193,88],['FoMo4Wheat-B',34.67,92.5,158.3,21,1008],['LeafVision-B',30.27,92.8,191.5,18,1157],['PlantSSL-B',34.86,92.8,192.1,18,1148],['AgriMAE-B',37.21,102.2,206.6,18,1204],['SPROUT-S',39.68,27.8,163.9,9,2277],['SPROUT-B',40.91,56.6,350.8,5,3950]]]];
+const PC={DINOv3:'#E8962E',ConvNeXt:'#A2581A',MobileNetV4:'#4A90C2',FoMo4Wheat:'#7CC49C',LeafVision:'#A3B93A',PlantSSL:'#38B2AC',AgriMAE:'#2E9D6A',SPROUT:'#17603F'};
+let di=0,xm='fps',sel='ConvNeXt-T';
+const svg=$('sc');
+const lg=Math.log10,tk=(lo,hi)=>{const t=[];for(let e=-1;e<5;e++)for(const m of[1,2,5]){const v=m*10**e;if(v>=lo&&v<=hi)t.push(v)}return t};
+function draw(){
+  const W=svg.clientWidth||600,H=Math.round(Math.max(300,Math.min(460,W*.62))),L=44,R=14,Tp=22,B=44;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  const [name,met,P]=J[di],xi=xm=='fps'?4:5,xs=P.map(p=>p[xi]),ys=P.map(p=>p[1]);
+  const x0=lg(Math.min(...xs)/1.35),x1=lg(Math.max(...xs)*1.35),y0=Math.floor(Math.min(...ys)-.5),y1=Math.ceil(Math.max(...ys)+.3);
+  const X=v=>L+(lg(v)-x0)/(x1-x0)*(W-L-R),Y=v=>Tp+(y1-v)/(y1-y0)*(H-Tp-B);
+  const ystep=(y1-y0)>6?2:(y1-y0)>3?1:.5;let s='';
+  for(let v=y0;v<=y1+1e-9;v+=ystep)s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(1)}</text>`;
+  for(const v of tk(10**x0,10**x1))s+=`<line class="ax" x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${H-B}"/><text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${v}</text>`;
+  s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${xm=='fps'?'Frames per second, log scale (higher is better) →':'← Energy per frame in mJ, log scale (lower is better)'}</text><text x="${L}" y="12">${name} · ${met} ↑</text>`;
+  const good=(a,b)=>xm=='fps'?a>=b:a<=b;
+  const pf=P.filter(p=>!P.some(q=>q!=p&&good(q[xi],p[xi])&&q[1]>=p[1]&&(q[xi]!=p[xi]||q[1]!=p[1]))).sort((a,b)=>a[xi]-b[xi]);
+  s+=`<polyline class="pf" points="${pf.map(p=>X(p[xi])+','+Y(p[1])).join(' ')}"/>`;
+  const placed=P.map(p=>[X(p[xi])-7,Y(p[1])-7,X(p[xi])+7,Y(p[1])+7]);
+  P.slice().sort((a,b)=>b[1]-a[1]).forEach(p=>{const cx=X(p[xi]),cy=Y(p[1]),w=p[0].length*7+4,rt=cx+12+w>W-R;
+    for(const d of[0,-13,13,-26,26,-39,39]){const bx=rt?cx-10-w:cx+9,by=cy+4+d,bb=[bx,by-11,bx+w,by+2];
+      if(!placed.some(q=>bb[0]<q[2]&&bb[2]>q[0]&&bb[1]<q[3]&&bb[3]>q[1])){placed.push(bb);s+=`<text class="lb" x="${rt?cx-10:cx+9}" y="${by}" text-anchor="${rt?'end':'start'}"${p[0]==sel?' font-weight="700"':''}>${p[0]}</text>`;break}}});
+  s+=P.map(p=>`<circle tabindex="0" data-m="${p[0]}" cx="${X(p[xi])}" cy="${Y(p[1])}" r="${p[0]==sel?8:6}" fill="${PC[p[0].split('-')[0]]}"${p[0]==sel?' style="stroke:var(--ink);stroke-width:2.5"':''}><title>${p[0]}: ${p[1]} ${met}, ${p[4]} FPS, ${p[5]} mJ/frame</title></circle>`).join('');
+  svg.innerHTML=s;
+  const p=P.find(q=>q[0]==sel)||P[2],bestA=Math.max(...ys);
+  $('ro').innerHTML=`<h3>${p[0]}</h3><dl><dt>${met}</dt><dd>${p[1].toFixed(2)}</dd><dt>Behind the best</dt><dd>${(bestA-p[1]).toFixed(2)}</dd><dt>Speed</dt><dd>${p[4]} FPS</dd><dt>Latency</dt><dd>${(1000/p[4]).toFixed(1)} ms</dd><dt>Energy</dt><dd>${p[5]} mJ/frame</dd><dt>Parameters</dt><dd>${p[2]} M</dd><dt>GFLOPs</dt><dd>${p[3]}</dd></dl><p>Including the real-time head. ${name=='DeepWeeds'?'LeafVision not shown (pretraining overlap).':'FoMo4Wheat runs at 518 px here.'}</p>`;
+}
+svg.addEventListener('click',e=>{const c=e.target.closest('circle');if(c){sel=c.dataset.m;draw()}});
+svg.addEventListener('keydown',e=>{const c=e.target.closest('circle');if(c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();sel=c.dataset.m;draw();svg.querySelector(`circle[data-m="${sel}"]`)?.focus()}});
+$('dsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;di=+b.dataset.d;press($('dsel'),b);draw()};
+$('xsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;xm=b.dataset.x;press($('xsel'),b);draw()};
+const ro=new ResizeObserver(draw);ro.observe(svg);draw();
+
+
+// domain shift: own (in-distribution) vs shifted score per model, fine-tuned, mean ± SD over three seeds
+const SM=['DINOv3','ConvNeXt','FoMo4Wheat','LeafVision','PlantSSL','AgriMAE','SPROUT'];
+const PBo=[[82.64,.12],[84.74,.64],[81.87,.13],[79.16,.14],[80.67,.07],[81.36,.35],[83.33,.14]],
+      WFo=[[82.69,.08],[83.60,.38],[83.10,.06],[81.70,.06],[82.80,.06],[82.86,.08],[83.46,.52]],
+      RUo=[[23.34,.90],[20.62,1.13],[14.84,.41],[10.31,.97],[13.93,.30],[19.51,.56],[23.78,.90]];
+const SH=[
+ ['PhenoBench (UAV)','Sugar Beets (robot)','mIoU',PBo,[[67.06,1.20],[66.21,3.21],[60.57,3.46],[54.56,2.02],[61.38,2.02],[61.16,.60],[23.18,1.79]],'Zero-shot from UAV to robot images of the same crop. SPROUT, second on its own test set, drops to 23.18% mIoU.'],
+ ['PhenoBench (UAV)','WeedFrance (robot)','mIoU',PBo,[[55.67,.52],[52.54,.52],[53.49,1.39],[52.63,.38],[53.03,.59],[53.62,.68],[53.13,.51]],'Zero-shot from UAV images of sugar beet to robot images of maize and bean. DINOv3 transfers best.'],
+ ['WeedFrance (robot)','PhenoBench (UAV)','mIoU',WFo,[[46.39,2.05],[47.90,4.71],[56.72,.73],[55.33,2.22],[55.46,1.25],[59.00,4.44],[56.49,3.91]],'Zero-shot from robot to UAV images. Both general-purpose models rank below the agricultural ones; AgriMAE was pretrained on unlabelled PhenoBench images.'],
+ ['Random split','unseen farm Lundholm','box AP',RUo,[[31.19,3.21],[21.92,2.54],[20.05,.77],[16.39,1.35],[20.69,1.46],[24.40,.76],[25.25,2.03]],'Trained on the other farms, tested on Lundholm. ConvNeXt falls below SPROUT and AgriMAE.'],
+ ['Random split','unseen farm Stengård','box AP',RUo,[[13.23,.36],[10.63,1.81],[6.22,1.06],[4.76,.77],[6.12,.39],[9.98,.97],[10.47,.71]],'Trained on the other farms, tested on Stengård. DINOv3 leads.'],
+ ['Random split','unseen season (Stengård, Oct.)','box AP',RUo,[[16.41,.45],[15.13,1.26],[10.27,.91],[7.78,.57],[10.09,.58],[14.96,.82],[16.90,1.86]],'Trained without Stengård in October, tested on it. SPROUT and DINOv3 are comparable.']];
+let ti=0;
+const dsh=$('dsh');
+function shDraw(){
+  const [src,tgt,met,O,S,note]=SH[ti],W=dsh.clientWidth||700,rh=40,Tp=12,B=40,H=Tp+rh*SM.length+B,L=Math.min(130,Math.max(108,W*.26)),Rv=W<520?62:118,x1=met=='mIoU'?90:35;
+  dsh.setAttribute('viewBox',`0 0 ${W} ${H}`);dsh.style.height=H+'px';
+  const X=v=>L+v/x1*(W-L-Rv),best=Math.max(...S.map(v=>v[0]));let s='';
+  for(let v=0;v<=x1+1e-9;v+=x1>50?10:5)s+=`<line class="ax" x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${H-B+4}"/><text x="${X(v)}" y="${H-B+20}" text-anchor="middle">${v}</text>`;
+  s+=`<text x="${(L+W-Rv)/2}" y="${H-4}" text-anchor="middle">${met} (%) →</text><text class="v" x="${W-4}" y="${H-B+20}" text-anchor="end">${W<520?'shifted':'shifted (Δ)'}</text>`;
+  SM.map((m,i)=>i).sort((a,b)=>S[b][0]-S[a][0]).forEach((i,r)=>{
+    const y=Tp+rh*r+rh/2,c=PC[SM[i]],o=O[i][0],t=S[i][0],d=t-o,bo=t==best?' style="font-weight:700"':'';
+    s+=`<text class="nm" x="${L-12}" y="${y+5}" text-anchor="end"${bo}>${SM[i]}</text>`+
+       `<line class="ln" x1="${X(Math.min(o,t))}" x2="${X(Math.max(o,t))}" y1="${y}" y2="${y}" stroke="${c}" stroke-opacity=".35"/>`+
+       `<circle cx="${X(o)}" cy="${y}" r="6.5" fill="#fff" stroke="${c}" stroke-width="2.2"><title>${SM[i]}, ${src}: ${o.toFixed(2)} ± ${O[i][1].toFixed(2)}</title></circle>`+
+       `<circle cx="${X(t)}" cy="${y}" r="7.5" fill="${c}"><title>${SM[i]}, ${tgt}: ${t.toFixed(2)} ± ${S[i][1].toFixed(2)}</title></circle>`+
+       `<text class="v" x="${W-4}" y="${y+5}" text-anchor="end"${bo}>${t.toFixed(2)}${W<520?'':` <tspan style="fill:var(--dim);font-weight:400">(${d>0?'+':'−'}${Math.abs(d).toFixed(1)})</tspan>`}</text>`});
+  dsh.innerHTML=s;
+  $('shl').innerHTML=`<span><i style="border:2px solid var(--dim);background:#fff;width:8px;height:8px"></i>${src}</span><span><i style="background:var(--dim)"></i>${tgt}</span>`;
+  $('shc').textContent=`Fine-tuned models, mean over three seeds; sorted by the shifted score, best in bold. ${note}`;
+}
+const shPick=e=>{const b=e.target.closest('button');if(!b)return;ti=+b.dataset.t;[$('shp'),$('shr')].forEach(g=>g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b)));shDraw()};
+$('shp').onclick=shPick;$('shr').onclick=shPick;
+new ResizeObserver(shDraw).observe(dsh);shDraw();
+
+
+// qualitative compare sliders
+const cmp=(id,L,R)=>{const c=$(id),r=c.querySelector('input');c.querySelector('.l').src=L;c.querySelector('.r').src=R;r.oninput=()=>c.style.setProperty('--p',r.value+'%')};
+const DM=[['dinov3','DINOv3'],['convnext','ConvNeXt'],['plantssl','PlantSSL'],['agrimae','AgriMAE'],['sprout','SPROUT']];
+let dm='dinov3';
+const detDraw=()=>{$('detm').innerHTML=DM.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==dm}">${n}</button>`).join('');cmp('cmpd','figs/qual/det_gt.jpg',`figs/qual/det_${dm}.jpg`)};
+$('detm').onclick=e=>{const b=e.target.closest('button');if(!b)return;dm=b.dataset.k;detDraw()};detDraw();
+const PM=[['dinov3','DINOv3'],['convnext','ConvNeXt'],['fomo4wheat','FoMo4Wheat'],['leafvision','LeafVision'],['plantssl','PlantSSL'],['agrimae','AgriMAE'],['sprout','SPROUT']];
+let pm='dinov3',ps='1';
+const pcaDraw=()=>{$('pcam').innerHTML=PM.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==pm}">${n}</button>`).join('');$('pcat').textContent=PM.find(x=>x[0]==pm)[1];cmp('cmpp',`figs/qual/pca${ps}_image.jpg`,`figs/qual/pca${ps}_${pm}.png`)};
+$('pcam').onclick=e=>{const b=e.target.closest('button');if(!b)return;pm=b.dataset.k;pcaDraw()};
+$('pcas').onclick=e=>{const b=e.target.closest('button');if(!b)return;ps=b.dataset.s;press($('pcas'),b);pcaDraw()};pcaDraw();
+$('cp').onclick=async e=>{try{await navigator.clipboard.writeText($('bt').textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy',1800)};
+}
+</script>
+</body>
+</html>

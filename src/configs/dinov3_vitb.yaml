@@ -1,0 +1,27 @@
+# DINOv3 ViT-B/16
+package: train
+args:
+  arch: vit_base
+  checkpoint_path: ../checkpoints/dinov3_vitb16_pretrain_lvd1689m-73cec8be.pth
+tasks:
+  deepweeds:
+    finetune: {img_size: 224, batch_size: 64, epochs: 30, warmup_epochs: 2, lr: 0.0001, backbone_lr_scale: 0.2, weight_decay: 0.01, early_stop_patience: 8}
+    frozen: {epochs: 50, lr: 0.001, backbone_lr_scale: 0.0}
+  phenobench:
+    finetune: {img_size: 512, batch_size: 8, epochs: 80, warmup_epochs: 5, lr: 0.0002, backbone_lr_scale: 0.5, weight_decay: 0.01, early_stop_patience: 20}
+    frozen: {weight_decay: 0.05, epochs: 20, batch_size: 24, lr: 0.001, early_stop_patience: 5, warmup_epochs: 2, backbone_lr_scale: 0.0}
+  weedfrance:
+    finetune: {img_size: 512, batch_size: 8, epochs: 30, warmup_epochs: 2, lr: 0.0002, backbone_lr_scale: 0.5, weight_decay: 0.01, early_stop_patience: 8}
+    frozen: {lr: 0.001, batch_size: 24, backbone_lr_scale: 0.0}
+  cropandweed:
+    finetune: {img_size: 512, batch_size: 8, epochs: 50, warmup_epochs: 5, lr: 0.0002, backbone_lr_scale: 0.5, weight_decay: 0.01, early_stop_patience: 8}
+    frozen: {epochs: 30, lr: 0.001, batch_size: 24, warmup_epochs: 2, backbone_lr_scale: 0.0}
+  horseradish:
+    finetune: {img_size: 640, batch_size: 8, epochs: 30, warmup_epochs: 2, lr: 0.0002, backbone_lr_scale: 0.5, weight_decay: 0.01, early_stop_patience: 8}
+    frozen: {batch_size: 24, lr: 0.001, backbone_lr_scale: 0.0}
+  usu_corn:
+    finetune: {img_size: 640, batch_size: 16, epochs: 30, warmup_epochs: 2, lr: 0.0001, backbone_lr_scale: 1.0, weight_decay: 0.05, early_stop_patience: 8}
+    frozen: {weight_decay: 0.01, lr: 0.001, batch_size: 24, backbone_lr_scale: 0.0}
+  cawl:
+    finetune: {img_size: 512, batch_size: 8, epochs: 30, warmup_epochs: 2, lr: 0.0002, backbone_lr_scale: 0.5, weight_decay: 0.01, early_stop_patience: 8}
+    frozen: {lr: 0.001, batch_size: 16, backbone_lr_scale: 0.0}
